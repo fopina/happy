@@ -243,7 +243,9 @@ export async function runClaude(credentials: Credentials, options: StartOptions 
     // Forward messages to the queue
     // Permission modes: Use the unified 7-mode type, mapping happens at SDK boundary in claudeRemote.ts
     let currentPermissionMode: PermissionMode | undefined = options.permissionMode;
-    let currentModel = options.model; // Track current model state
+    const defaultModel = options.model; // Store the original --model flag value (immutable)
+    let sessionDefaultModel: string | undefined = options.model; // Session default model (resolved from first message if override happens)
+    let currentModel = options.model; // Track current model state (can be overridden by messages)
     let currentFallbackModel: string | undefined = undefined; // Track current fallback model
     let currentCustomSystemPrompt: string | undefined = undefined; // Track current custom system prompt
     let currentAppendSystemPrompt: string | undefined = undefined; // Track current append system prompt
@@ -264,9 +266,22 @@ export async function runClaude(credentials: Credentials, options: StartOptions 
         // Resolve model - use message.meta.model if provided, otherwise use current model
         let messageModel = currentModel;
         if (message.meta?.hasOwnProperty('model')) {
-            messageModel = message.meta.model || undefined; // null becomes undefined
-            currentModel = messageModel;
-            logger.debug(`[loop] Model updated from user message: ${messageModel || 'reset to default'}`);
+            if (message.meta.model !== null) {
+                // Non-null model from message - use it and update current
+                // First time we override, capture the current model as session default
+                if (sessionDefaultModel === defaultModel && currentModel !== defaultModel) {
+                    sessionDefaultModel = currentModel;
+                    logger.debug(`[loop] Captured session default model before override: ${sessionDefaultModel}`);
+                }
+                messageModel = message.meta.model || undefined;
+                currentModel = messageModel;
+                logger.debug(`[loop] Model updated from user message: ${messageModel || 'reset to default'}`);
+            } else {
+                // meta.model is explicitly null - restore to session default (not the alias)
+                messageModel = sessionDefaultModel;
+                currentModel = sessionDefaultModel;
+                logger.debug(`[loop] User message has null model (restoring session default): ${sessionDefaultModel || 'default'}`);
+            }
         } else {
             logger.debug(`[loop] User message received with no model override, using current: ${currentModel || 'default'}`);
         }
