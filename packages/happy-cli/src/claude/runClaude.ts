@@ -99,7 +99,9 @@ export async function runClaude(credentials: Credentials, options: StartOptions 
         // Initialize lifecycle state
         lifecycleState: 'running',
         lifecycleStateSince: Date.now(),
-        flavor: 'claude'
+        flavor: 'claude',
+        // Store model for iOS/web sessions to inherit
+        model: options.model
     };
     const response = await api.getOrCreateSession({ tag: sessionTag, metadata, state });
 

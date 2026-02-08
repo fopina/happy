@@ -325,7 +325,9 @@ export type Metadata = {
   lifecycleStateSince?: number,
   archivedBy?: string,
   archiveReason?: string,
-  flavor?: string
+  flavor?: string,
+  // Model used by this session (from --model flag or environment)
+  model?: string
 };
 
 export type AgentState = {

@@ -527,6 +527,11 @@ ${chalk.bold('To clean up runaway processes:')} Use ${chalk.cyan('happy doctor c
         console.warn(chalk.yellow(`   Your settings file "${settingsValue}" will be ignored.`))
         console.warn(chalk.yellow(`   To configure Claude, edit ~/.claude/settings.json instead.`))
         // Don't pass through to claudeArgs
+      } else if (arg === '--model') {
+        // Intercept --model flag to store in session metadata
+        options.model = args[++i]
+        // Also pass through to Claude
+        unknownArgs.push(arg, options.model)
       } else {
         // Pass unknown arguments through to claude
         unknownArgs.push(arg)
