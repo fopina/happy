@@ -251,11 +251,14 @@ class Sync {
             sentFrom = 'web'; // fallback
         }
 
-        // Model settings - for Gemini, we pass the selected model; for others, CLI handles it
+        // Model settings - read from session metadata or model mode
         let model: string | null = null;
         if (isGemini && modelMode !== 'default') {
             // For Gemini ACP, pass the selected model to CLI
             model = modelMode;
+        } else if (session.metadata?.model) {
+            // For Claude/Codex sessions, use model from session metadata (from terminal's --model flag)
+            model = session.metadata.model;
         }
         const fallbackModel: string | null = null;
 
